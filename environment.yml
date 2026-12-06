@@ -1,4 +1,4 @@
-name: edu-buddy-ai
+name: lumina-ai
 channels:
   - conda-forge
   - pytorch
