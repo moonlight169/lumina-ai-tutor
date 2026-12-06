@@ -12,6 +12,7 @@ if sys.platform == 'win32':
         os.path.join(base_path, "Library", "bin"),
         os.path.join(base_path, "Lib", "site-packages", "nvidia", "cublas", "bin"),
         os.path.join(base_path, "Lib", "site-packages", "nvidia", "cudnn", "bin"),
+        os.path.join(base_path, "Lib", "site-packages", "torch", "lib"),  # cublas64_12.dll ที่มากับ PyTorch
     ]
     for path in dll_paths:
         if os.path.exists(path):
@@ -33,7 +34,7 @@ model_path = download_model(MODEL_SIZE)
 model = WhisperModel(
     MODEL_SIZE, # ใส่ชื่อโมเดลตรงๆ ได้เลย faster-whisper จะจัดการโหลดให้
     device="cuda",
-    compute_type="float16",
+    compute_type="int8_float16",  # ประหยัด VRAM ให้เหลือพอสำหรับ LLM (การ์ด 6GB)
     cpu_threads=4,
     num_workers=1
 )
@@ -89,6 +90,8 @@ async def transcribe_audio(audio_data):
             language="th", 
             vad_filter=True, # ใช้ VAD ภายในของ Whisper ช่วยอีกชั้น
             beam_size=1,
+            temperature=0.0,     # ไม่ถอดซ้ำหลายรอบเมื่อเสียงไม่ชัด (ช้าและกิน VRAM)
+            max_new_tokens=128,  # กันโมเดลสร้างข้อความวนไม่จบ
             condition_on_previous_text=False
         )
         return "".join([seg.text for seg in segments]).strip()

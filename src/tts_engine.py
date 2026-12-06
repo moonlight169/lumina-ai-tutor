@@ -11,15 +11,16 @@ load_dotenv(override=True)
 class TTSEngine:
     def __init__(self):
         api_key = os.getenv("ELEVENLABS_API_KEY")
-        if not api_key:
-            raise ValueError("ELEVENLABS_API_KEY not set")
-
-        self.client = AsyncElevenLabs(api_key=api_key)
+        # ไม่มี key ก็ยังใช้ gTTS ได้
+        self.client = AsyncElevenLabs(api_key=api_key) if api_key else None
         self.voice_id = "IR9uF8dTekpdRCOUudlM"
         self.temp_file = "tts_temp.mp3"
 
     async def generate_audio(self, text: str):
         """Step 1: โหลดเสียงจาก ElevenLabs และเซฟลงไฟล์ (ยังไม่เล่น)"""
+        if self.client is None:
+            raise ValueError("ELEVENLABS_API_KEY not set")
+
         print("⏳ Generating audio from ElevenLabs...")
         audio_stream = self.client.text_to_speech.convert(
             voice_id=self.voice_id,

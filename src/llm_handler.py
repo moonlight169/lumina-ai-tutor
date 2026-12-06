@@ -5,7 +5,7 @@ import json
 class LLMHandler:
     def __init__(self):
         # ตั้งค่าพื้นฐานสำหรับ Ollama
-        self.url = "http://localhost:11434/api/generate"
+        self.url = "http://127.0.0.1:11434/api/generate"  # ใช้ IP ตรงๆ เพราะ localhost บน Windows ช้ากว่า ~2 วิ
         self.model_name = "gemma3:4b"  # มั่นใจว่าโหลดตัวนี้มาแล้ว
         
         self.system_prompt = (
@@ -62,7 +62,8 @@ class LLMHandler:
                 "stream": False,
                 "options": {
                     "temperature": 0.7,
-                    "top_p": 0.9
+                    "top_p": 0.9,
+                    "num_gpu": 20  # จำนวน layer บน GPU ที่เหลือใช้ CPU (การ์ด 6GB ใช้ร่วมกับ Whisper)
                 }
             }
 
@@ -71,7 +72,7 @@ class LLMHandler:
                 requests.post, 
                 self.url, 
                 json=payload, 
-                timeout=10
+                timeout=120  # ครั้งแรกต้องรอ Ollama โหลดโมเดล
             )
 
             if response.status_code == 200:
